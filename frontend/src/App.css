@@ -55,6 +55,7 @@ h1 em{font-style:italic;color:var(--dim)}
 .linkbtn{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
 /* ---- calendar view ---- */
+.cols{max-width:1300px}
 .calwrap{display:grid;grid-template-columns:1fr;gap:28px 56px;align-items:start}
 .calbox{max-width:100%}
 .mtabs{margin-bottom:12px}
@@ -89,7 +90,7 @@ h1 em{font-style:italic;color:var(--dim)}
 .r .vn{font-weight:600;color:var(--ink);line-height:1.25;overflow-wrap:anywhere}
 button.vn{padding:0}
 .r .vn:hover{text-decoration:underline;text-underline-offset:3px}
-.r .ti{color:var(--text);text-decoration:none;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.r .ti{color:var(--text);text-decoration:none;line-height:1.35;overflow-wrap:anywhere}
 .r a.ti:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .r .ic{display:flex;gap:0;margin:-6px -8px -6px 0}
 .r .ic a{width:34px;height:30px;display:grid;place-items:center;color:var(--dim);text-decoration:none;font-weight:600;font-size:14px}
@@ -194,7 +195,6 @@ button.vn{padding:0}
   .calbox{position:sticky;top:20px}
 }
 @media(min-width:1700px){
-  .cols{columns:2}
   :root{--pad:40px}
   
   .c{font-size:15.5px}
@@ -220,7 +220,6 @@ button.vn{padding:0}
   .r{grid-template-columns:2.7rem 1fr auto;gap:1px 10px;padding:10px 0}
   .r .vn{grid-column:2;grid-row:1}.r .ti{grid-column:2;grid-row:2}.r .tm{grid-row:1}.r .ic{grid-column:3;grid-row:1/3;align-self:center}
   .r .ic a{width:38px;height:38px}
-  .r .ti{-webkit-line-clamp:3}
   .gtool{padding:10px var(--pad) 8px;gap:4px 18px}
   .gtool h1{display:none}
   .gtool .sp{margin-left:0}
