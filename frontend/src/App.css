@@ -266,7 +266,7 @@ h1 em{font-style:normal;color:var(--ink)}
 .dh.today b{text-decoration:none}.dh.today b::after{content:"";display:inline-block;width:5px;height:5px;background:var(--ink);border-radius:50%;margin-left:6px;vertical-align:2px}
 .sec{gap:22px}
 .c{line-height:1.25;padding:8px 10px}
-.c.we,.c.td,.cg button.we{background:none;box-shadow:none}
+.c.we,.c.td,.cg button.we:not(.sel){background:none;box-shadow:none}
 .c,.dh,.reg>div:not(.vn){border-left:1px solid var(--div)}
 .row .vn{border-right:1px solid var(--div)}
 .row .vn+*{border-left:0}
