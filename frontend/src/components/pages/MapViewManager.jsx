@@ -1,15 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { useRecoilState, useRecoilValue, useSetRecoilState } from 'recoil';
+import { useRecoilState, useRecoilValue } from 'recoil';
 import * as Atoms from '../../state/atoms';
-import * as DateUtils from '../../utils/dateUtils';
 import { filterEventsList } from '../../utils/eventFilterUtils';
 import useConsoleCommands from '../../hooks/useConsoleCommands';
 import MapView from '../map/MapView';
 import EventListView from '../event_list/EventListView';
 import EventModal from '../event_list/EventModal';
-import AiIntegrationNotice from '../header/AiIntegrationNotice';
-import OtherEventLists from '../header/OtherEventLists';
-import DateSelector from '../event_list/DateSelector';
+import DayTabs from '../common/DayTabs';
 import useVenues from '../../hooks/useVenues';
 import { getEventKey } from '../../utils/eventLocationUtils';
 
@@ -17,9 +14,7 @@ const MapViewManager = () => {
   const allEvents = useRecoilValue(Atoms.eventsState);
   const venues = useRecoilValue(Atoms.venuesState);
   const [currentDay, setCurrentDay] = useRecoilState(Atoms.currentDayState);
-  const setAIModalEvent = useSetRecoilState(Atoms.aiModalEventState);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [showEventModal, setShowEventModal] = useState(false);
   const [mapFocusRequest, setMapFocusRequest] = useState(null);
 
   useConsoleCommands(venues, allEvents);
@@ -37,74 +32,38 @@ const MapViewManager = () => {
     () => new Set(eventsWithLocation.map((event) => getEventKey(event))),
     [eventsWithLocation]
   );
-
-  const handleEventClick = (event) => {
-    setSelectedEvent(event);
-    setShowEventModal(true);
-    setAIModalEvent(event);
-  };
+  const hasEvents = Object.values(events).some((list) => list.length > 0);
 
   const handleMapFocus = (event) => {
-    setMapFocusRequest({
-      event,
-      requestedAt: Date.now(),
-    });
-  };
-
-  const closeEventModal = () => {
-    setSelectedEvent(null);
-    setShowEventModal(false);
-  };
-
-  const jumpToTextListings = () => {
-    document.getElementById('map-text-listings')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
+    setMapFocusRequest({ event, requestedAt: Date.now() });
   };
 
   return (
-    <div className='MapViewManager'>
-      <AiIntegrationNotice />
-      <br />
-      <OtherEventLists />
-      <br />
-      <div className='map-jump-button-row'>
-        <button
-          type='button'
-          className='map-jump-button'
-          onClick={jumpToTextListings}
-        >
-          <span>Jump to text listings</span>
-          <span aria-hidden='true' className='map-jump-button-arrow'>↓</span>
-        </button>
-      </div>
+    <div className='page mapview'>
+      <DayTabs count={14} current={currentDay} onSelect={setCurrentDay} />
       <MapView
         eventsWithLocation={eventsWithLocation}
         eventsWithoutLocationByDate={eventsWithoutLocationByDate}
         eventsWithoutLocationCount={eventsWithoutLocationCount}
         focusRequest={mapFocusRequest}
-        onEventClick={handleEventClick}
+        onEventClick={setSelectedEvent}
       />
-      <DateSelector
-        currentValue={DateUtils.currentDateEntry(currentDay, 'day')}
-        nextValue={DateUtils.nextDateEntry(currentDay, 'day')}
-        previousValue={DateUtils.prevDateEntry(currentDay, 'day')}
-        onPreviousClick={() => setCurrentDay((prev) => DateUtils.prevDate(prev, 'day'))}
-        onNextClick={() => setCurrentDay((prev) => DateUtils.nextDate(prev, 'day'))}
-      />
-      <EventListView
-        id='map-text-listings'
-        hideDayGroupTitle={true}
-        textOnly={true}
-        events={events}
-        onMapFocus={handleMapFocus}
-        focusableEventKeys={focusableEventKeys}
-      />
+      {hasEvents ? (
+        <EventListView
+          id='map-text-listings'
+          hideDayGroupTitle={true}
+          textOnly={true}
+          events={events}
+          onMapFocus={handleMapFocus}
+          focusableEventKeys={focusableEventKeys}
+        />
+      ) : (
+        <div className='empty'>No shows listed for this day.</div>
+      )}
       <EventModal
-        isOpen={showEventModal}
+        isOpen={Boolean(selectedEvent)}
         event={selectedEvent}
-        onClose={closeEventModal}
+        onClose={() => setSelectedEvent(null)}
       />
     </div>
   );

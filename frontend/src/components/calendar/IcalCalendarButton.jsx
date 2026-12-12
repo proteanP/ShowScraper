@@ -1,5 +1,6 @@
 import React from 'react';
 import { generateCalendarLinks } from '../../utils/calendarLinkUtils';
+import { CalendarIcon } from '../common/Icons';
 
 const IcalCalendarButton = ({ event }) => {
   const { ical } = generateCalendarLinks(event);
@@ -7,11 +8,10 @@ const IcalCalendarButton = ({ event }) => {
     <a
       href={ical}
       download={`${event.title}.ics`}
-      className='calendar-button'
-      title='Download iCal / generic calendar (.ics)'
-      data-tooltip='Download .ics for any calendar'
+      title='Download .ics'
+      aria-label={`Download calendar file for ${event.title}`}
     >
-      <i className='fas fa-calendar-alt'></i>
+      <CalendarIcon />
     </a>
   );
 };

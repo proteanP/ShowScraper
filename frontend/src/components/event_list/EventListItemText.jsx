@@ -1,42 +1,30 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import EventButtons from './EventButtons';
-import { truncateTitle } from '../../utils/textUtils';
+import { formatEventTime } from '../../utils/dateUtils';
 import { getEventKey } from '../../utils/eventLocationUtils';
 
+// One row of a day list: time, venue, title, calendar links.
+// With onMapFocus (map view) the venue name focuses the event's marker.
 const EventListItemText = ({ event, onMapFocus, focusableEventKeys }) => {
-  const title = useMemo(() => truncateTitle(event.title), [event.title]);
+  const time = formatEventTime(event.date);
   const canFocusOnMap = Boolean(onMapFocus && focusableEventKeys?.has(getEventKey(event)));
-
-  const handleMapFocus = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (canFocusOnMap) onMapFocus(event);
-  };
+  const venue = event.source.commonName;
 
   return (
-    <>
-      <div className='textViewEntry'>
-        <div className='textViewLink'>
-          <EventButtons event={event} />
-          {onMapFocus && (
-            <button
-              type='button'
-              className='calendar-button map-focus-button'
-              onClick={handleMapFocus}
-              disabled={!canFocusOnMap}
-              title={canFocusOnMap ? 'Show this event on the map' : 'No map location available for this event'}
-              data-tooltip={canFocusOnMap ? 'Show on Map' : 'No Map Location'}
-            >
-              <i className='fas fa-map'></i>
-            </button>
-          )}
-          <a href={event.url}>
-            <b className='textViewVenue'>{event.source.commonName}</b>
-            <span className='textViewTitle'> {title}</span>
-          </a>
-        </div>
-      </div>
-    </>
+    <li className='r'>
+      <span className={`tm${time ? '' : ' no'}`}>{time || '\u2014'}</span>
+      {canFocusOnMap ? (
+        <button type='button' className='vn' title='Show on map' onClick={() => onMapFocus(event)}>{venue}</button>
+      ) : (
+        <span className='vn'>{venue}</span>
+      )}
+      {event.url ? (
+        <a className='ti' href={event.url} target='_blank' rel='noopener noreferrer'>{event.title}</a>
+      ) : (
+        <span className='ti'>{event.title}</span>
+      )}
+      <EventButtons event={event} />
+    </li>
   );
 };
 

@@ -1,9 +1,5 @@
 import React from 'react';
 
-const DayGroupTitle = ({ label }) => (
-  <div className='daygroup-title'>
-    <span className='daygroup-title-text'>{label}</span>
-  </div>
-);
+const DayGroupTitle = ({ label }) => <h2 className='daygroup-title'>{label}</h2>;
 
 export default DayGroupTitle;

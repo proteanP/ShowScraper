@@ -1,60 +1,40 @@
 import React from 'react';
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
 
-export default class Nav extends React.Component {
-  constructor(props) {
-    super(props)
-  }
+const VIEWS = [
+  ['TextAndImagesView', 'Flyers View', 'Flyers'],
+  ['ShowsByVenueView', 'Shows by Venue', 'By Venue'],
+  ['CalendarView', 'Calendar View', 'Calendar'],
+  ['MapView', 'Map View', 'Map'],
+  ['VenuesListView', 'Venues', 'Venues'],
+];
 
-  
-  render() {
-    const scraperLogUrl = `https://storage.googleapis.com/show-scraper-data/scraper.log?_=${Date.now()}`;
+export const scraperLogUrl = 'https://storage.googleapis.com/show-scraper-data/scraper.log';
+export const suggestUrl = 'mailto:maxpleaner@gmail.com?subject=bayareashows.org%20suggestion';
 
-    return (
-        <div className='nav-container'>
-        {/* <nav className='flex-row' > */}
-            {/* <div className='flex-row' > */}
-                <div className='nav-items'>
-                    <div className='nav-item nav-item-no-click'>Bay Area Shows</div>
+export const SecondaryLinks = ({ route }) => (
+  <>
+    <Link to='/About' aria-current={route === 'About' ? 'page' : undefined}>About</Link>
+    <a href={scraperLogUrl} target='_blank' rel='noopener noreferrer'>Scraper Log</a>
+    <a href={suggestUrl}>Suggest Improvement</a>
+  </>
+);
 
-                    <Link to='/TextAndImagesView'>
-                        <div className={`nav-item ${(this.props.route === "TextAndImagesView") ? "selected" : ""}`}>Flyers View</div>
-                    </Link>
+const Nav = ({ route }) => (
+  <header className='top'>
+    <Link className='brand' to='/CalendarView' aria-label='Bay Area Shows home'>
+      <svg viewBox='0 0 34 20' aria-hidden='true'><path d='M0 16.5h34M9 2.5v14M25 2.5v14M0 16 Q4.5 2.5 9 2.5 Q17 15 25 2.5 Q29.5 2.5 34 16' /></svg>
+      <span>Bay Area Shows</span>
+    </Link>
+    <nav id='nav' aria-label='Views'>
+      {VIEWS.map(([path, long, short]) => (
+        <Link key={path} to={`/${path}`} aria-current={route === path ? 'page' : undefined}>
+          <span className='f'>{long}</span><span className='s'>{short}</span>
+        </Link>
+      ))}
+    </nav>
+    <nav className='sec' aria-label='More'><SecondaryLinks route={route} /></nav>
+  </header>
+);
 
-                    <Link to='/ShowsByVenueView'>
-                        <div className={`nav-item ${this.props.route === "ShowsByVenueView" ? "selected" : ""}`}>Shows by Venue</div>
-                    </Link>
-
-                    <Link to='/CalendarView'>
-                        <div className={`nav-item ${this.props.route === "CalendarView" ? "selected" : ""}`}>Calendar View</div>
-                    </Link>
-
-                    <Link to='/MapView'>
-                        <div className={`nav-item ${this.props.route === "MapView" ? "selected" : ""}`}>Map View</div>
-                    </Link>
-
-                    <Link to='/VenuesListView'>
-                        <div className={`nav-item ${this.props.route === "VenuesListView" ? "selected" : ""}`}>Venues</div>
-                    </Link>
-                    
-                    <Link to='/About'>
-                        <div className={`nav-item ${this.props.route === "About" ? "selected" : ""}`}>About</div>
-                    </Link>
-                    
-                    <a href={scraperLogUrl}>
-                        <div className='nav-item'>Scraper Log</div>
-                    </a>
-
-                    <a href='mailto:maxpleaner@gmail.com?subject=bayareashows.org%20suggestion'>
-                        <div className='nav-item'>Suggest Improvement</div>
-                    </a>
-
-                </div>
-
-            {/* </div> */}
- 
-            {/* //   </nav> */}
-        </div>
-    )
-  }
-}
+export default Nav;

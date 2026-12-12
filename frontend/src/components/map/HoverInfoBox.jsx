@@ -4,8 +4,8 @@ const HoverInfoBox = ({ event }) => {
   if (!event) return null;
   return (
     <div className='map-hover-info-box'>
-      <div className='map-hover-venue'>{event.source.commonName || event.source.name}</div>
-      <div className='map-hover-title'>{event.title}</div>
+      <b>{event.source.commonName || event.source.name}</b>
+      <span>{event.title}</span>
     </div>
   );
 };
