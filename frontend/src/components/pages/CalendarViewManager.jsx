@@ -1,19 +1,35 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import moment from 'moment';
 import { useRecoilState, useRecoilValue } from 'recoil';
 import * as Atoms from '../../state/atoms';
 import SearchVenuesForm from '../event_list/SearchVenuesForm';
 import EventListView from '../event_list/EventListView';
-import OtherEventLists from '../header/OtherEventLists';
-import { FILE_DATE_FORMAT } from '../../utils/dateUtils';
+import { FILE_DATE_FORMAT, resolveDayKey } from '../../utils/dateUtils';
+import { eventMatchesSearch } from '../../utils/eventFilterUtils';
 
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const buildCalendarCells = (displayMonth) => {
   const monthStart = displayMonth.clone().startOf('month');
   const gridStart = monthStart.clone().startOf('week');
+  const weeks = Math.ceil((monthStart.day() + monthStart.daysInMonth()) / 7);
 
-  return Array.from({ length: 42 }, (_, idx) => gridStart.clone().add(idx, 'days'));
+  return Array.from({ length: weeks * 7 }, (_, idx) => gridStart.clone().add(idx, 'days'));
+};
+
+// First month with listings through the last one (always including this month).
+const listedMonths = (allEvents) => {
+  const today = moment().startOf('month');
+  let first = today;
+  let last = today;
+  Object.keys(allEvents || {}).forEach((key) => {
+    const month = resolveDayKey(key).startOf('month');
+    if (month.isBefore(first)) first = month;
+    if (month.isAfter(last)) last = month;
+  });
+  const months = [];
+  for (const m = first.clone(); !m.isAfter(last); m.add(1, 'month')) months.push(m.clone());
+  return months;
 };
 
 const CalendarViewManager = () => {
@@ -22,96 +38,96 @@ const CalendarViewManager = () => {
   const [displayMonth, setDisplayMonth] = useState(currentDay.clone().startOf('month'));
   const [search, setSearch] = useState('');
 
-  const filteredDayEvents = useMemo(() => {
-    const dayKey = currentDay.format(FILE_DATE_FORMAT);
-    const dayEvents = allEvents?.[dayKey] || [];
+  useEffect(() => {
+    document.querySelector('.mtabs [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [displayMonth]);
 
-    if (!search.trim()) {
-      return dayEvents;
-    }
-
-    return dayEvents.filter((event) =>
-      event.source.commonName.toLowerCase().includes(search.toLowerCase())
-    );
-  }, [allEvents, currentDay, search]);
-
-  const selectedEvents = useMemo(
-    () => ({ [currentDay.format(FILE_DATE_FORMAT)]: filteredDayEvents }),
-    [currentDay, filteredDayEvents]
-  );
-
+  const months = useMemo(() => listedMonths(allEvents), [allEvents]);
   const calendarCells = useMemo(() => buildCalendarCells(displayMonth), [displayMonth]);
+  const today = moment();
+  const dayKey = currentDay.format(FILE_DATE_FORMAT);
 
-  const hasEventsForSelectedDay = filteredDayEvents.length > 0;
+  const filteredDayEvents = useMemo(
+    () => (allEvents?.[dayKey] || []).filter((event) => eventMatchesSearch(event, search)),
+    [allEvents, dayKey, search]
+  );
+  const selectedEvents = useMemo(() => ({ [dayKey]: filteredDayEvents }), [dayKey, filteredDayEvents]);
+
+  const selectDay = (date) => {
+    setCurrentDay(date.clone());
+    setDisplayMonth(date.clone().startOf('month'));
+    if (window.matchMedia('(max-width:700px)').matches) {
+      document.getElementById('day-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const selectMonth = (month) => {
+    setDisplayMonth(month.clone());
+    if (!currentDay.isSame(month, 'month')) {
+      const first = month.isSame(today, 'month') ? today.clone().startOf('day') : month.clone();
+      setCurrentDay(first);
+    }
+  };
 
   return (
-    <div className='ListViewManager'>
-      <div className='calendar-view'>
-        <div className='calendar-view-header'>
-          <button
-            type='button'
-            className='nav-item calendar-month-button'
-            onClick={() => setDisplayMonth((prev) => prev.clone().subtract(1, 'month'))}
-          >
-            {displayMonth.clone().subtract(1, 'month').format('MMMM')}
-          </button>
-          <div className='nav-item selected calendar-month-current'>
-            {displayMonth.format('MMMM YYYY')}
-          </div>
-          <button
-            type='button'
-            className='nav-item calendar-month-button'
-            onClick={() => setDisplayMonth((prev) => prev.clone().add(1, 'month'))}
-          >
-            {displayMonth.clone().add(1, 'month').format('MMMM')}
-          </button>
-        </div>
-
-        <OtherEventLists />
-
-        <div className='calendar-grid'>
-          {DAY_LABELS.map((label) => (
-            <div key={label} className='calendar-grid-label'>{label}</div>
-          ))}
-
-          {calendarCells.map((date) => {
-            const dayKey = date.format(FILE_DATE_FORMAT);
-            const dayEvents = allEvents?.[dayKey] || [];
-            const inCurrentMonth = date.month() === displayMonth.month();
-            const isSelected = dayKey === currentDay.format(FILE_DATE_FORMAT);
-
-            return (
+    <div className='page'>
+      <div className='calwrap'>
+        <div className='calbox'>
+          <div className='tabs mtabs'>
+            {months.map((month) => (
               <button
-                key={date.format('YYYY-MM-DD')}
+                key={month.format('YYYY-MM')}
                 type='button'
-                className={`calendar-day ${inCurrentMonth ? '' : 'calendar-day-outside'} ${isSelected ? 'calendar-day-selected' : ''} ${dayEvents.length > 0 ? 'calendar-day-has-events' : ''}`}
-                onClick={() => {
-                  setCurrentDay(date.clone());
-                  setDisplayMonth(date.clone().startOf('month'));
-                }}
+                aria-pressed={month.isSame(displayMonth, 'month')}
+                onClick={() => selectMonth(month)}
               >
-                <span className='calendar-day-number'>{date.date()}</span>
-                {dayEvents.length > 0 && (
-                  <span className='calendar-day-count'>{dayEvents.length}</span>
-                )}
+                {month.format('MMMM YYYY')}
               </button>
-            );
-          })}
-        </div>
-
-        <div className='calendar-selected-day'>
-          {currentDay.format('M/DD (dddd)')}
-        </div>
-
-        <SearchVenuesForm onChange={(event) => setSearch(event.currentTarget.value)} />
-
-        {hasEventsForSelectedDay ? (
-          <EventListView textOnly={true} events={selectedEvents} hideDayGroupTitle={true} />
-        ) : (
-          <div className='shows-by-venue-empty'>
-            No shows found for the selected day.
+            ))}
           </div>
-        )}
+          <div className='dow'>
+            {DAY_LABELS.map((label) => <span key={label}>{label}</span>)}
+          </div>
+          <div className='cg'>
+            {calendarCells.map((date) => {
+              const count = date.isBefore(today, 'day') ? 0 : allEvents?.[date.format(FILE_DATE_FORMAT)]?.length || 0;
+              const classes = [
+                date.day() % 6 === 0 ? 'we' : '',
+                date.month() === displayMonth.month() ? '' : 'out',
+                count ? '' : 'none',
+                count >= 30 ? 'hot' : '',
+                date.isSame(today, 'day') ? 'today' : '',
+                date.isSame(currentDay, 'day') ? 'sel' : '',
+              ].filter(Boolean).join(' ');
+
+              return (
+                <button
+                  key={date.format('YYYY-MM-DD')}
+                  type='button'
+                  className={classes}
+                  disabled={!count}
+                  aria-label={`${date.format('dddd MMMM D')}, ${count} show${count === 1 ? '' : 's'}`}
+                  onClick={() => selectDay(date)}
+                >
+                  <b>{date.date()}</b>
+                  <i>{count || ''}</i>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div id='day-list'>
+          <div className='dayhd'><h1>{currentDay.format('dddd, MMM D')}</h1></div>
+          <div className='dayfilter'>
+            <SearchVenuesForm onChange={(event) => setSearch(event.currentTarget.value)} />
+          </div>
+          {filteredDayEvents.length > 0 ? (
+            <EventListView textOnly events={selectedEvents} hideDayGroupTitle />
+          ) : (
+            <div className='empty'>{search ? 'No shows match.' : 'No shows listed for this day.'}</div>
+          )}
+        </div>
       </div>
     </div>
   );

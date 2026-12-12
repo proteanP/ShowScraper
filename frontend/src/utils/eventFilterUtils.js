@@ -21,12 +21,18 @@ const filterEventsByTime = (events, day, mode) => {
   return {};
 }
 
+export const eventMatchesSearch = (event, search) => {
+  const q = (search || '').trim().toLowerCase();
+  if (!q) return true;
+  return `${event.source.commonName} ${event.title} ${event.details || ''}`.toLowerCase().includes(q);
+};
+
 export const filterEventsList = (allEvents, currentDay, mode, search) => {
   let results = filterEventsByTime(allEvents, currentDay, mode);
   if (search && search != "") {
     Object.entries(results).forEach(([date, events]) => {
       results[date] = events.filter((event) => {
-        return event.source.commonName.toLowerCase().includes(search.toLowerCase())
+        return eventMatchesSearch(event, search)
       })
     })
     // delete the keys of results which have empty values
@@ -45,9 +51,7 @@ export const filterEventsByVenueAcrossAllDays = (allEvents, search) => {
   }
 
   return Object.entries(allEvents || {}).reduce((results, [date, events]) => {
-    const matchingEvents = events.filter((event) =>
-      event.source.commonName.toLowerCase().includes(search.toLowerCase())
-    );
+    const matchingEvents = events.filter((event) => eventMatchesSearch(event, search));
 
     if (matchingEvents.length > 0) {
       results[date] = matchingEvents;

@@ -1,6 +1,7 @@
 import moment from 'moment';
 import _ from 'underscore';
 import $ from 'jquery';
+import { cleanText } from './textUtils';
 
 const NON_PLACES = ['zoom', 'online', 'rsvp for details'];
 const NON_PLACE_PREFIXES = ['email ', 'please email '];
@@ -12,6 +13,16 @@ export function indybayVenueName(location) {
   const lowered = place.toLowerCase();
   if (!place || NON_PLACES.includes(lowered) || NON_PLACE_PREFIXES.some(p => lowered.startsWith(p))) return null;
   return place;
+}
+
+// The List / manually added events carry {"venue": ..., "artists": ...} JSON as their title.
+function parseListTitle(title) {
+  try {
+    const data = JSON.parse(title);
+    return data && typeof data === 'object' && data.venue ? data : null;
+  } catch (_) {
+    return null;
+  }
 }
 
 export default class GcsGcsDataLoader {
@@ -38,10 +49,11 @@ export default class GcsGcsDataLoader {
       events.forEach(event => {
         let modifiedVenue = null;
         if (venue.name === "TheList" || venue.name === "ManuallyAdded") {
-          const data = JSON.parse(event.title);
-          const commonName = venue.commonName;
-          modifiedVenue = { ...venue, commonName: `${data.venue} (via ${commonName})` };
-          event.title = data.artists;
+          const data = parseListTitle(event.title);
+          if (data) {
+            modifiedVenue = { ...venue, commonName: `${data.venue} (via ${venue.commonName})` };
+            event.title = data.artists || data.venue;
+          }
         } else if (venue.name === "Indybay") {
           const place = indybayVenueName(event.location);
           if (place) modifiedVenue = { ...venue, commonName: `${place} (via ${venue.commonName})` };
@@ -49,6 +61,8 @@ export default class GcsGcsDataLoader {
   
         let newEvent = {
           ...event,
+          title: cleanText(event.title),
+          details: cleanText(event.details),
           source: modifiedVenue || venue
         };
         results.push(newEvent);

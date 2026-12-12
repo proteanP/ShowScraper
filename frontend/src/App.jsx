@@ -1,9 +1,9 @@
 import './App.css';
 
 import React, { useEffect } from 'react';
-import 'bulma/css/bulma.min.css';
 
 import Nav from './components/header/Nav';
+import Footer from './components/header/Footer';
 import EventListViewManager from './components/pages/EventListViewManager';
 import MapViewManager from './components/pages/MapViewManager';
 import AboutView from './components/pages/AboutView';
@@ -12,6 +12,7 @@ import ShowsByVenueView from './components/pages/ShowsByVenueView';
 import CalendarViewManager from './components/pages/CalendarViewManager';
 import GcsDataLoader from "./utils/GcsDataLoader"
 import AIResearchModal from './components/ai_research/AIResearchModal';
+import { dropOutOfRangeEvents } from './utils/dateUtils';
 import { applyPageMetadata } from './utils/seoMetadata';
 import { useRecoilValue, useSetRecoilState } from 'recoil';
 import * as Atoms from './state/atoms';
@@ -30,14 +31,14 @@ function App({ route }) {
       const venues = await GcsDataLoader.loadVenueData();
       const events = await GcsDataLoader.loadEventData(venues);
       setVenues(venues);
-      setEvents(events);
+      setEvents(dropOutOfRangeEvents(events));
     };
 
     fetchJsonData();
   }, []);
 
   const hasEvents = Object.keys(events || {}).length > 0;
-  const loadingMessage = <div className='loading'>Loading months and months of show listings. Give it just a few seconds ...</div>;
+  const loadingMessage = <div className='page'><div className='empty'>Loading shows</div></div>;
 
   let currentView;
   if (route === "TextAndImagesView") {
@@ -54,12 +55,11 @@ function App({ route }) {
   if (route === "About") { currentView = <AboutView />; }
 
   return (
-      <div className="App-body">
-        <div className="App-body-content">
-          <Nav route={route} />
-          {currentView}
-          <AIResearchModal />
-        </div>
+      <div className={`App-body${route === 'ShowsByVenueView' ? ' fill' : ''}`}>
+        <Nav route={route} />
+        <main>{currentView}</main>
+        <Footer route={route} />
+        <AIResearchModal />
       </div>
   );
 }

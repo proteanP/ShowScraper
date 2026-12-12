@@ -1,0 +1,458 @@
+/* AI Modal Styles */
+.ai-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.9);
+  z-index: 11000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ai-modal-content {
+  background-color: #0d1117;
+  border: 2px solid #4ade80;
+  border-radius: 8px;
+  padding: 0;
+  max-width: 900px;
+  max-height: 85vh;
+  width: 90%;
+  box-shadow: 0 0 30px rgba(74, 222, 128, 0.3);
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.ai-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px;
+  border-bottom: 2px solid #1a4a5c;
+  background-color: #0C7B93;
+}
+
+.ai-modal-header h2 {
+  margin: 0;
+  color: #4ade80;
+  font-size: 1.5em;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+
+.ai-modal-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.ai-toggle-raw {
+  background-color: #1a4a5c;
+  color: #4ade80;
+  border: 1px solid #4ade80;
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 600;
+}
+
+.ai-refetch {
+  background-color: #0b8a7f;
+  color: #ffffff;
+  border: 1px solid #4ade80;
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 700;
+}
+
+.ai-refetch:hover {
+  background-color: #4ade80;
+  color: #0d1117;
+}
+
+.ai-toggle-raw:hover {
+  background-color: #4ade80;
+  color: #0d1117;
+}
+
+.ai-modal-close {
+  background: none;
+  border: none;
+  color: #ffffff;
+  font-size: 2em;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  line-height: 1;
+  transition: all 0.2s ease;
+}
+
+.ai-modal-close:hover {
+  color: #4ade80;
+  transform: rotate(90deg);
+}
+
+.ai-content pre {
+  background-color: #1a1a1a;
+  padding: 15px;
+  border-radius: 4px;
+  overflow-x: auto;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9em;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  color: white
+}
+
+.ai-modal-body {
+  padding: 14px;
+  overflow-y: auto;
+  color: #e0e0e0;
+  line-height: 1.35;
+}
+
+.ai-loading {
+  text-align: center;
+  padding: 10px;
+  font-size: 0.95em;
+  color: #4ade80;
+}
+
+.ai-loading i {
+  margin-right: 10px;
+}
+
+.ai-error {
+  padding: 20px;
+  background-color: #3f1f1f;
+  border: 1px solid #ff6b6b;
+  border-radius: 4px;
+  color: #ff6b6b;
+}
+
+.ai-error i {
+  margin-right: 10px;
+}
+
+.ai-status {
+  margin-bottom: 6px;
+  font-weight: 800;
+  font-size: 0.95em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.ai-drafting { color: #4ade80; }
+.ai-proofreading { color: #93c5fd; }
+
+@keyframes pulse {
+  0% { opacity: 0.6; transform: translateY(0px); }
+  50% { opacity: 1; transform: translateY(-1px); }
+  100% { opacity: 0.6; transform: translateY(0px); }
+}
+
+.ai-content {
+  white-space: pre-wrap;
+}
+
+/* Artist progress bars */
+.ai-artist-progress {
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.artist-progress-row {
+  display: grid;
+  grid-template-columns: 1fr 4fr 60px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9em;
+  color: #cbd5e1;
+}
+
+.artist-progress-row.artist-fields {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  background: #0c0f14;
+  border: 1px solid #1f2937;
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin: 4px 0;
+  font-size: 0.9em; /* match quick summary sizing */
+}
+
+.artist-name {
+  font-weight: 700;
+  font-size: 1.05em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+  border-bottom: 1px solid #1f2937;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+
+/* Artist fields layout */
+.artist-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+  align-items: stretch;
+}
+
+.artist-field-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 4px;
+  align-items: center;
+  background: #0f1115;
+  padding: 4px 6px;
+  border-radius: 6px;
+  margin: 0;
+}
+
+.artist-field-name {
+  color: #d3d8e0;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.artist-field-value {
+  color: #e5e7eb; /* light text */
+  line-height: 1.25;
+  text-align: left;
+}
+
+.artist-field-value a {
+  color: #b6f2c0;
+  text-decoration: none;
+}
+
+.artist-field-value a:hover {
+  color: #a3edb2;
+  text-decoration: underline;
+}
+
+.artist-field-value p {
+  margin: 0;
+}
+
+.progress-track {
+  position: relative;
+  height: 8px;
+  background: #1f2937;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 0 4px rgba(0,0,0,0.4);
+}
+
+.progress-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #22d3ee, #4ade80);
+  transition: width 0.2s ease;
+}
+
+.progress-percent {
+  font-variant-numeric: tabular-nums;
+  color: #9ca3af;
+  text-align: right;
+}
+
+/* AI Disclaimer */
+.ai-disclaimer {
+  padding: 12px;
+  background-color: #3f2a1f;
+  border: 1px solid #ff9800;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  color: #ffb74d;
+  font-size: 0.9em;
+  line-height: 1.4;
+}
+
+.ai-disclaimer strong {
+  color: #ffa726;
+  font-weight: 700;
+}
+
+/* Quick Summary Section */
+.ai-quick-summary {
+  padding: 5px;
+  background-color: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  margin-bottom: 20px;
+}
+
+.ai-quick-summary h3 {
+  color: #4ade80;
+  font-size: 1.2em;
+  margin: 0 0 12px 0;
+  font-weight: 700;
+}
+
+.ai-quick-summary p {
+  color: #e0e0e0;
+  line-height: 1.6;
+  margin: 0;
+  font-size: 13px;
+}
+
+.ai-get-details-btn {
+  background: linear-gradient(135deg, #0C7B93 0%, #0a6078 100%);
+  color: white;
+  border: 1px solid #4ade80;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-get-details-btn:hover {
+  background: linear-gradient(135deg, #0a6078 0%, #08516a 100%);
+  border-color: #22c55e;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(74, 222, 128, 0.3);
+}
+
+.ai-get-details-btn i {
+  font-size: 1.1em;
+}
+
+/* GitHub Markdown overrides */
+.ai-content .markdown-body,
+.ai-content .markdown-body * {
+  all: revert;
+}
+
+.ai-content .markdown-body {
+  background: transparent;
+  color: #e0e0e0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  line-height: 1.25;
+  margin: 0;
+  padding: 0;
+}
+
+.ai-content .markdown-body h1,
+.ai-content .markdown-body h2,
+.ai-content .markdown-body h3,
+.ai-content .markdown-body h4,
+.ai-content .markdown-body h5,
+.ai-content .markdown-body h6 {
+  color: #4ade80;
+  font-weight: 800;
+  margin: 4px 0 2px 0;
+}
+
+.ai-content .markdown-body h1 { font-size: 1.32em; padding-bottom: 1px; border-bottom: 1px solid #0C7B93; }
+.ai-content .markdown-body h2 { font-size: 1.18em; padding-bottom: 1px; border-bottom: 1px solid #0C7B93; }
+.ai-content .markdown-body h3 { font-size: 1.05em; }
+
+.ai-content .markdown-body p {
+  margin: 0 0 4px 0;
+}
+
+.ai-content .markdown-body ul,
+.ai-content .markdown-body ol {
+  margin: 0;
+  padding-left: 0.9em;
+  list-style-position: inside;
+  display: grid;
+  gap: 0;
+}
+
+.ai-content .markdown-body li {
+  margin: 0;
+  padding: 0;
+  line-height: 1.08;
+}
+
+.ai-content .markdown-body a {
+  color: #4ade80;
+  text-decoration: none;
+}
+
+.ai-content .markdown-body a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.ai-content .markdown-body strong {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ai-content .markdown-body code {
+  background-color: #1a1a1a;
+  color: #4ade80;
+  padding: 0.12em 0.28em;
+  border-radius: 3px;
+}
+
+.ai-content .markdown-body pre {
+  background-color: #1a1a1a;
+  margin: 4px 0;
+  padding: 6px;
+  overflow: auto;
+  border-radius: 4px;
+}
+
+.ai-content .markdown-body blockquote {
+  border-left: 3px solid #4ade80;
+  color: #b0b0b0;
+  margin: 4px 0;
+  padding: 0 0.8em;
+}
+
+.ai-content .markdown-body hr {
+  border: none;
+  height: 1px;
+  background: #0C7B93;
+  margin: 6px 0;
+}
+

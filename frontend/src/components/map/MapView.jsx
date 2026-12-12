@@ -5,7 +5,6 @@ import EventMarkers from './EventMarkers';
 import HoverInfoBox from './HoverInfoBox';
 import MissingEventsNotice from './MissingEventsNotice';
 import MissingEventsModal from './MissingEventsModal';
-import NoMapEntries from './NoMapEntries';
 import { BAY_AREA_CENTER, DEFAULT_ZOOM } from '../../utils/mapUtils';
 import { getEventKey } from '../../utils/eventLocationUtils';
 
@@ -91,15 +90,15 @@ const MapView = ({
   };
 
   if (eventsWithLocation.length === 0) {
-    return <NoMapEntries />;
+    return <div className='empty'>No shows with a map location for this day.</div>;
   }
 
   return (
-    <div className='map-container' ref={containerRef}>
+    <div className='mapbox' ref={containerRef}>
       <MapContainer
         center={BAY_AREA_CENTER}
         zoom={DEFAULT_ZOOM}
-        style={{ height: '600px', width: '100%' }}
+        style={{ height: '100%', width: '100%' }}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

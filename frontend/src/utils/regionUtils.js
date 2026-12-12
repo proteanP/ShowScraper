@@ -35,21 +35,27 @@ export const REGION_FALLBACKS = [
   [REGIONS.NORTH_BAY, ['novato', 'sebastopol', 'mill valley', 'piedmont', 'santa rosa', 'fairfax', 'marin', 'petaluma', 'sonoma', 'napa', 'healdsburg', 'forest knolls']],
 ];
 
-export const groupByRegion = (events) => {
-  const grouped = _.groupBy(events, (event) => {
-    let region = event.source.region;
-    if (region === REGIONS.OTHER) {
-      REGION_FALLBACKS.forEach(([fallbackRegion, regionStrings]) => {
-        if (regionStrings.some((str) => event.source.commonName.toLowerCase().includes(str))) {
-          region = fallbackRegion;
-        }
-      });
-      if (region === REGIONS.OTHER) {
-        console.log(`[Region fallback] Unable to infer region for event: ${event.source.commonName}`);
+// Source regions that are spelled differently in sources.json.
+const REGION_ALIASES = { 'Berkeley / East Bay': REGIONS.EAST_BAY };
+
+// Region of a source (venue), inferring it from the name when the source says "Other".
+export const resolveRegion = (source) => {
+  let region = REGION_ALIASES[source.region] || source.region;
+  if (region === REGIONS.OTHER) {
+    REGION_FALLBACKS.forEach(([fallbackRegion, regionStrings]) => {
+      if (regionStrings.some((str) => source.commonName.toLowerCase().includes(str))) {
+        region = fallbackRegion;
       }
+    });
+    if (region === REGIONS.OTHER) {
+      console.log(`[Region fallback] Unable to infer region for event: ${source.commonName}`);
     }
-    return region;
-  });
+  }
+  return region;
+};
+
+export const groupByRegion = (events) => {
+  const grouped = _.groupBy(events, (event) => resolveRegion(event.source));
 
   // Ensure groups are returned in consistent sort order
   return REGION_SORTING.map((region) => [region, grouped[region] || []]);

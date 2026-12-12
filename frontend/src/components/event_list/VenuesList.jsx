@@ -1,87 +1,75 @@
-import React from 'react';
-import moment from 'moment';
-import _ from 'underscore'
+import React, { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { useRecoilValue } from 'recoil';
 import * as Atoms from '../../state/atoms';
+import { groupByRegion } from '../../utils/regionUtils';
 
-class VenuesListInner extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = { venues: props.venues || [] };
-  }
+const regionId = (region) => `venues-${region.replace(/\W/g, '')}`;
 
-  componentDidUpdate(oldProps) {
-    if (this.props.venues != oldProps.venues) {
-      this.setState({ ...this.state, venues: this.props.venues })
-    }
-  }
-
-  buildVenuesList(venues) {
-    return venues.map((venue, idx) => {
-      return (
-        <li key={idx} className='venue-container '>
-          <a className="venue-link" href={venue.website}>
-            <div className='venue-name'>
-              <span className='venue-name'>
-                {venue.commonName}
-              </span>
-              <span className='venue-description'>
-                {venue.desc}
-               </span>
-            </div>
-          </a>
-              {/* <div className='description-container'>
-              <div className='venue-name'> 
-                <i className='location-icon'></i> 
-                {venue.commonName}
-                <div></div>
-              </div>
-              
-                <div className='venue-description'>{venue.desc}</div>
-              </div>
-                <a className='venue-link' href={venue.website}> ↗  &nbsp; Website</a> */}
-        </li>
-      )
-    })
-  }
-
-  render() {
-    const sfVenues = this.state.venues.filter((venue) => venue.region == "San Francisco")
-    const eastBayVenues = this.state.venues.filter((venue) => venue.region == "East Bay")
-    const otherVenues = this.state.venues.filter((venue) => venue.region == "Other")
-    return (
-      <div className=' VenuesListContainer'>
-        {
-          this.state.venues.length == 0 ? (
-            <div className='loading '>Give it just a few seconds, loading .. </div>
-          ) : (
-            <div>
-              <div className='venue-region-title'>
-                <span className='venue-region-title-text'>San Francisco</span>  </div>
-              <ul className='VenuesList '>
-                  {this.buildVenuesList(sfVenues)}
-              </ul>
-              <div className='venue-region-title'>
-                <span className='venue-region-title-text'>EastBay</span> </div>
-              <ul className='VenuesList '>
-                  {this.buildVenuesList(eastBayVenues)}
-              </ul>
-              <div className='venue-region-title'>
-                <span className='venue-region-title-text'>Other</span> </div>
-              <ul className='VenuesList '>
-                  {this.buildVenuesList(otherVenues)}
-              </ul>
-            </div>
-          )
-        }
-      </div>
-    )
-  }
-}
-
-const VenuesList = (props) => {
+// Venue directory by region (East Bay first) with upcoming-show counts linking to the grid.
+const VenuesList = () => {
   const venues = useRecoilValue(Atoms.venuesState);
-  return <VenuesListInner {...props} venues={venues} />;
+  const events = useRecoilValue(Atoms.eventsState);
+
+  const regions = useMemo(
+    () => groupByRegion((venues || []).map((venue) => ({ source: venue, ...venue })))
+      .filter(([, list]) => list.length > 0),
+    [venues]
+  );
+  const showCounts = useMemo(() => {
+    const counts = {};
+    Object.values(events || {}).flat().forEach((event) => {
+      counts[event.source.name] = (counts[event.source.name] || 0) + 1;
+    });
+    return counts;
+  }, [events]);
+
+  if (regions.length === 0) {
+    return <div className='page'><div className='empty'>Loading venues</div></div>;
+  }
+
+  return (
+    <div className='page'>
+      <h1>Venues</h1>
+      <div className='tabs vjump'>
+        {regions.map(([region]) => (
+          <a
+            key={region}
+            href={`#${regionId(region)}`}
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById(regionId(region))?.scrollIntoView({ behavior: 'smooth' });
+            }}
+          >
+            {region}
+          </a>
+        ))}
+      </div>
+      {regions.map(([region, list]) => (
+        <section key={region} className='vreg' id={regionId(region)}>
+          <h2>{region}</h2>
+          <div className='vcols'>
+            {[...list].sort((a, b) => a.commonName.localeCompare(b.commonName)).map((venue) => {
+              const count = showCounts[venue.name] || 0;
+              return (
+                <div key={venue.name} className='vv'>
+                  <div className='n'>
+                    {venue.website
+                      ? <a href={venue.website} target='_blank' rel='noopener noreferrer'>{venue.commonName}</a>
+                      : <span className='nm'>{venue.commonName}</span>}
+                    {count > 0
+                      ? <Link className='k' to={`/ShowsByVenueView?q=${encodeURIComponent(venue.commonName)}`}>{count} upcoming</Link>
+                      : <span className='k'>none listed</span>}
+                  </div>
+                  {venue.desc && <p>{venue.desc}</p>}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
 };
 
 export default VenuesList;
