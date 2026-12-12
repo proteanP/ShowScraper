@@ -56,7 +56,7 @@ h1 em{font-style:italic;color:var(--dim)}
 
 /* ---- calendar view ---- */
 .cols{max-width:1300px}
-.calwrap{display:grid;grid-template-columns:1fr;gap:28px 56px;align-items:start}
+.calwrap{display:grid;grid-template-columns:1fr;gap:28px 56px;align-items:start;max-width:1300px}
 .calbox{max-width:100%}
 .mtabs{margin-bottom:12px}
 .dow,.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:0}
@@ -190,15 +190,10 @@ button.vn{padding:0}
 .dtabs button:first-child{padding-left:0}
 
 /* ---- breakpoints ---- */
-@media(min-width:1100px){
-  .calwrap{grid-template-columns:minmax(380px,460px) 1fr}
-  .calbox{position:sticky;top:20px}
-}
 @media(min-width:1700px){
   :root{--pad:40px}
   
   .c{font-size:15.5px}
-  .calwrap{grid-template-columns:520px 1fr}
   .cg button{height:62px}
 }
 @media(max-width:1099px){.cols{columns:1}}
