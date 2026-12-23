@@ -57,11 +57,11 @@ h1 em{font-style:italic;color:var(--dim)}
 /* ---- calendar view ---- */
 .cols{max-width:1300px}
 .calwrap{display:grid;grid-template-columns:1fr;gap:28px 56px;align-items:start;max-width:1300px}
-.calbox{max-width:560px;width:100%;margin:0 auto}
+.calbox{max-width:350px;width:100%;margin:0 auto}
 .mtabs{margin-bottom:12px}
 .dow,.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:0}
 .dow span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:0 0 6px 8px}
-.cg button{aspect-ratio:1/1;padding:6px 8px 5px;border:1px solid var(--rule);margin:0 -1px -1px 0;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink);position:relative;font-variant-numeric:tabular-nums}
+.cg button{aspect-ratio:1/1;padding:4px 5px 3px;border:1px solid var(--rule);margin:0 -1px -1px 0;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink);position:relative;font-variant-numeric:tabular-nums}
 .cg button b{font-weight:500;font-size:16px;line-height:1}
 .cg button i{font-style:normal;font-size:13px;color:var(--dim);line-height:1;align-self:flex-end}
 .cg button.we{background:var(--wk)}
